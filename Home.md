@@ -55,11 +55,10 @@ Insert SD card into Pi and power on
 Wait 2-3 minutes for first boot
 SSH into the Pi:
 
-bash   ssh pi@roondisplay.local
+   ssh pi@roondisplay.local
 
 ## Step 1.3: System Update
 
-bash
     sudo apt update
     sudo apt upgrade -y
 
@@ -67,7 +66,6 @@ bash
 
 Run raspi-config:
 
-bash
     sudo raspi-config
 
 Configure these settings:
@@ -85,7 +83,6 @@ Verification: After reboot, SSH back in. You should auto-login without a passwor
 
 ## Step 2.1: Install Required Packages
 
-bash
     sudo apt install -y xserver-xorg x11-xserver-utils xinit chromium unclutter
 
 What each package does:
@@ -98,7 +95,6 @@ unclutter - Hides mouse cursor
 
 ## Step 2.2: Verify Installation
 
-bash
     which chromium
     chromium --version
 
@@ -109,12 +105,11 @@ Should return /usr/bin/chromium and a version number.
 
 ## Step 3.1: Create xinitrc Script
 
-bash
     nano ~/.xinitrc
 
 Paste this content (replace the IP with your Home Assistant IP):
 
-    bash#!/bin/sh
+    #!/bin/sh
     xset -dpms
     xset s off
     xset s noblank
@@ -133,12 +128,11 @@ exec chromium - Start browser in kiosk mode with 1.5x zoom
 
 ## Step 3.2: Configure Auto-Start
 
-bash
     nano ~/.bash_profile
 
 Add this:
 
-    bash# Auto-start X on tty1
+    # Auto-start X on tty1
     if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
         startx -- -nocursor
     fi
@@ -156,17 +150,15 @@ This API allows Home Assistant to control the display brightness via simple HTTP
 
 ## Step 4.1: Install Flask
 
-bash
     sudo apt install -y python3-flask
 
 ## Step 4.2: Create Brightness Control Script
 
-bash
     sudo nano /usr/local/bin/set-brightness.sh
 
 Paste this:
 
-    bash#!/bin/bash
+    #!/bin/bash
     # Convert percentage (0-100) to backlight value (0-255)
     PERCENT=$1
     VALUE=$((PERCENT * 255 / 100))
@@ -174,30 +166,26 @@ Paste this:
 
 Note: The backlight path 10-0045 is specific to some displays. Check yours with:
 
-bash
     ls /sys/class/backlight/
 
 Use whatever directory name you find.
 
 Save and exit. Make it executable:
 
-bash
     sudo chmod +x /usr/local/bin/set-brightness.sh
 
 ## Step 4.3: Test Brightness Control
 
-bash
     sudo /usr/local/bin/set-brightness.sh 20
 
 Display should dim to 20%.
 
-bash
     sudo /usr/local/bin/set-brightness.sh 100
 
 Back to full brightness.
 
 ## Step 4.4: Configure Passwordless Sudo
-bash
+
     sudo visudo
     ```
 
@@ -215,38 +203,35 @@ Should work without asking for password.
 
 ## Step 4.5: Create Display On/Off Scripts
 
-bash
     sudo nano /usr/local/bin/display-off.sh
 
 Paste:
-    bash#!/bin/bash
+
+    #!/bin/bash
     export DISPLAY=:0
     xset s activate
 
 Save and exit.
 
-bash
     sudo nano /usr/local/bin/display-on.sh
 
 Paste:
-    bash#!/bin/bash
+    #!/bin/bash
     export DISPLAY=:0
     xset s reset
 
 Save and exit. Make them executable:
 
-bash
     sudo chmod +x /usr/local/bin/display-off.sh
     sudo chmod +x /usr/local/bin/display-on.sh
 
 ## Step 4.6: Create Flask API Server
 
-bash
     nano /home/pi/display-api.py
 
 Paste this complete file:
 
-    python#!/usr/bin/env python3
+    #!/usr/bin/env python3
     from flask import Flask, request, send_file
     import subprocess
     import os
@@ -294,12 +279,10 @@ Paste this complete file:
 
 Save and exit. Make it executable:
 
-bash
     chmod +x /home/pi/display-api.py
 
 ## Step 4.7: Create Systemd Service
 
-bash
     sudo nano /etc/systemd/system/display-api.service
 
 Paste:
@@ -320,19 +303,16 @@ Paste:
 
 Save and exit. Enable and start:
 
-bash
     sudo systemctl daemon-reload
     sudo systemctl enable display-api.service
     sudo systemctl start display-api.service
 
 ## Step 4.8: Test the API
 
-bash
     curl http://localhost:5000/brightness/30
 
 Should return: {"brightness":30,"status":"ok"} and display should dim.
 
-bash
     curl http://localhost:5000/brightness/80
 
 Display should brighten.
@@ -526,6 +506,7 @@ Save and check configuration.
 ## Step 6.2: Create Brightness Sync Automation
 
 Open automations.yaml in File editor and add:
+
 yaml
     - id: sync_kiosk_brightness
       alias: Sync Kiosk Display Brightness
@@ -554,7 +535,6 @@ Now everything is configured. Let's test the full system:
 
 On the Pi:
 
-bash
     sudo reboot
 
 ## Step 7.2: Expected Behavior
@@ -574,7 +554,6 @@ If you see just a cursor or blank screen:
 
 Check auto-login:
 
-bash
     cat /etc/systemd/system/getty@tty1.service.d/autologin.conf
     ```
 
@@ -586,14 +565,12 @@ Should contain:
 
 Check .bash_profile:
 
-bash
     cat ~/.bash_profile
 
 Should contain the startx command.
 
 Check .xinitrc:
 
-bash
     cat ~/.xinitrc
 
 Should have the chromium command with correct URL.
@@ -690,7 +667,6 @@ When you have a Zigbee switch for your turntable:
 
 1. Copy video to Pi:
 
-bash
     scp video.mp4 pi@roondisplay.local:/home/pi/turntable.mp4
 
 2. Add conditional card to dashboard YAML (at the top, before other conditionals):
@@ -718,7 +694,7 @@ Check:
 3. .xinitrc has correct chromium command
 
 Fix:
-bash
+
     sudo raspi-config
     # System Options → Boot / Auto Login → Console Autologin
 
@@ -728,7 +704,7 @@ Fix: Add Pi's IP to trusted_networks and restart HA
 
 Issue: Brightness control doesn't work
 Test API directly:
-bash
+
     curl http://192.168.68.xxx:5000/brightness/50
 
 If this works but HA doesn't:
@@ -739,36 +715,36 @@ If this works but HA doesn't:
 
 Issue: Display goes blank/sleep
 Check screen blanking:
-bash
+
     cat ~/.xinitrc
 
 Should have:
-bash
+
     xset -dpms
     xset s off
     xset s noblank
 
 Issue: Flask API not starting
 Check status:
-bash
+
     sudo systemctl status display-api.service
 
 View logs:
-bash
+
     sudo journalctl -u display-api.service -n 50
 
 ***
 
 Configuration Files Reference
 Complete .bash_profile
-bash
+
     # Auto-start X on tty1
     if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
         startx -- -nocursor
     fi
 
 Complete .xinitrc
-bash
+
     #!/bin/sh
     xset -dpms
     xset s off
@@ -778,19 +754,19 @@ bash
 
 Useful Commands
 Restart Flask API:
-bash
+
     sudo systemctl restart display-api.service
 
 Test brightness:
-bash
+
     curl http://localhost:5000/brightness/50
 
 View Flask logs:
-bash
+
     sudo journalctl -u display-api.service -f
 
 Reboot Pi:
-bash
+
     sudo reboot
 
 Credits & License
