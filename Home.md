@@ -452,7 +452,7 @@ yaml
       auth_providers:
         - type: trusted_networks
           trusted_networks:
-            - 192.168.68.217
+            - 192.168.68.xxx
           allow_bypass_login: true
         - type: homeassistant
 
@@ -473,15 +473,15 @@ yaml
     # Display Brightness Control for Kiosk
     rest_command:
       display_on:
-        url: "http://192.168.68.217:5000/display/on"
+        url: "http://192.168.68.xxx:5000/display/on"
         method: GET
         
       display_off:
-        url: "http://192.168.68.217:5000/display/off"
+        url: "http://192.168.68.xxx:5000/display/off"
         method: GET
         
       set_display_brightness:
-        url: "http://192.168.68.217:5000/brightness/{{ brightness }}"
+        url: "http://192.168.68.xxx:5000/brightness/{{ brightness }}"
         method: GET
     
     input_number:
@@ -520,7 +520,7 @@ yaml
                 data:
                   value: "{{ (brightness / 255 * 100) | round(0) }}"
 
-Adjust the IP address (192.168.68.217) to match your Pi's IP.
+Adjust the IP address (192.168.68.xxx) to match your Pi's IP.
 Save and check configuration.
 
 ## Step 6.2: Create Brightness Sync Automation
@@ -702,7 +702,7 @@ yaml
              state: "on"
          card:
            type: iframe
-           url: "http://192.168.68.217:5000/turntable"
+           url: "http://192.168.68.xxx:5000/turntable"
            aspect_ratio: 100%
 
 The video will show when turntable is on, hiding Roon and weather.
@@ -729,7 +729,7 @@ Fix: Add Pi's IP to trusted_networks and restart HA
 Issue: Brightness control doesn't work
 Test API directly:
 bash
-    curl http://192.168.68.217:5000/brightness/50
+    curl http://192.168.68.xxx:5000/brightness/50
 
 If this works but HA doesn't:
 
